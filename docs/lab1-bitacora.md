@@ -1,7 +1,7 @@
 # Laboratorio 1 — Bitácora de auditoría de la cadena de suministro
 
-- **Autor/a:** ESCRIBE_AQUÍ_TU_NOMBRE_Y_APELLIDOS
-- **Repositorio:** https://github.com/TU-USUARIO/reportaudit-lab
+- **Autor/a:** Andres Cardozo Martinez
+- **Repositorio:** https://github.com/Andrew7480/reportaudit-lab
 - **Sistema operativo y versión de Python usados:**
 
 > Completa cada sección en el momento en que la guía te lo pide, no al final.
@@ -9,19 +9,29 @@
 
 ---
 
-## Parte B — Auditoría manual (antes de usar ninguna herramienta)
+## Parte C — Auditoría manual (antes de usar ninguna herramienta)
 
 | # | Función | Línea | Qué sospechas | Dato de entrada (*source*) | Destino peligroso (*sink*) |
 |---|---|---|---|---|---|
-| 1 |  |  |  |  |  |
-| 2 |  |  |  |  |  |
-| 3 |  |  |  |  |  |
-| 4 |  |  |  |  |  |
-| 5 |  |  |  |  |  |
+| 1 | buscar_reportes_cliente | 37 | Posible riesgo de SQL Injection porque el nombre del cliente se concatena directamente en la consulta SQL sin utilizar parámetros. | cliente de request.args.get("cliente") en servicio.py | cursor.execute(query) |
+| 2 | convertir_a_pdf | 48 | Posible riesgo de Command Injection porque el nombre del archivo proporcionado por el usuario se concatena directamente en un comando del sistema. | archivo de request.args.get("archivo") | os.system(comando) |
+| 3 | cargar_configuracion | 27 | Posible riesgo de deserialización/carga YAML insegura al utilizar yaml.load() con yaml.Loader sobre un archivo de configuración. | config.yaml | yaml.load(f, Loader=yaml.Loader) |
+| 4 | hash_password_legacy | 55 | Uso de MD5 para contraseñas, un algoritmo inadecuado para el almacenamiento seguro de credenciales debido a su debilidad criptográfica. | password | hashlib.md5(password.encode()).hexdigest() |
+| 5 | Variables globales de credenciales | 21-22 | Los secretos estan hardcodeados: una API key y una contraseña SMTP están almacenadas directamente en el código fuente. | NOTIFICATION_API_KEY / SMTP_PASSWORD | Código fuente |
 
 **Impacto en el negocio:** para cada sospecha, explica en una frase qué
 consecuencia tendría para ReportAudit y sus clientes si fuera real (qué datos,
 qué sistema o qué credencial quedarían expuestos).
+
+1. SQL Injection: un atacante podría manipular la consulta para acceder a información de la base de datos de ReportAudit que no debería estar disponible, incluyendo potencialmente datos de otros clientes.
+
+2. Command Injection: un atacante podría intentar ejecutar comandos del sistema con los permisos del proceso que ejecuta el servicio, comprometiendo el servidor donde está desplegado ReportAudit.
+
+3. Carga YAML insegura: si un atacante consigue modificar o introducir contenido YAML no confiable, podría provocar comportamientos no deseados durante la carga de la configuración y comprometer la ejecución de la aplicación.
+
+4. MD5 para contraseñas: las contraseñas almacenadas mediante este mecanismo tendrían una protección criptográfica insuficiente, aumentando el riesgo de recuperación de las contraseñas si los hashes fueran expuestos.
+
+5. Secretos hardcodeados: cualquier persona con acceso al código podría obtener la API key y la contraseña SMTP, pudiendo utilizarlas para acceder o enviar comunicaciones mediante los servicios asociados.
 
 ---
 
@@ -32,15 +42,14 @@ llegues a la parte correspondiente.
 
 | Hallazgo | Manual (B) | SonarQube for IDE sin conexión (D) | SonarQube for IDE en Connected Mode (E) | SonarQube Cloud (F) | CodeQL (F) | Semgrep (G) | Trivy (K) |
 |---|---|---|---|---|---|---|---|
-| H1 Inyección SQL en `buscar_reportes_cliente` |  |  |  |  |  |  | n/a |
-| H2 Inyección de comandos en `convertir_a_pdf` |  |  |  |  |  |  | n/a |
-| H3 Deserialización YAML insegura en `cargar_configuracion` |  |  |  |  |  |  | n/a |
-| H4 Hash MD5 en `hash_password_legacy` |  |  |  |  |  |  | n/a |
-| H5 Clave de API escrita en el código |  |  |  |  |  |  |  |
-| H6 Contraseña SMTP escrita en el código |  |  |  |  |  |  |  |
+| H1 Inyección SQL en `buscar_reportes_cliente` | ✓ | ✗ | ✓ | ✓ | ✓ |  | n/a |
+| H2 Inyección de comandos en `convertir_a_pdf` | ✓ | ✗ | ✓ | ✓| ✓ |  | n/a |
+| H3 Deserialización YAML insegura en `cargar_configuracion` | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ | n/a |
+| H4 Hash MD5 en `hash_password_legacy` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | n/a |
+| H5 Clave de API escrita en el código | ✓ | ✗ | ✗ | ✗ | ✓ |  | ✗ |
+| H6 Contraseña SMTP escrita en el código | ✓ | ✓ | ✓ | ✓ | ✗ |  | ✗ |
 
-**Conclusión de la matriz** (Parte K): ¿alguna herramienta lo detectó todo? ¿Qué
-te dice eso sobre depender de una sola herramienta?
+**Conclusión de la matriz** (Parte K): Ninguna herramienta encontró todos los hallazgos. Trivy encontró las 13 vulnerabilidades de dependencias en Flask, Jinja2 y Werkzeug, pero no detectó los secretos: su escaneo no mostró hallazgos para ellos y no reconoció el formato personalizado de la API key ni la contraseña SMTP. El análisis manual encontró H1-H6 y las herramientas corroboraron solo algunos de esos hallazgos, sin coincidir todas en los mismos casos. Esto confirma que un escaneo limpio de secretos no demuestra ausencia de secretos y que se necesitan varias técnicas de detección.
 
 ---
 
@@ -48,10 +57,10 @@ te dice eso sobre depender de una sola herramienta?
 
 | Dato | Valor |
 |---|---|
-| Dependencias directas (`requirements.in`) |  |
-| Componentes Python en el SBOM |  |
-| Otros componentes que aparezcan en el SBOM (si los hay) y de dónde salen |  |
-| Formato y versión de especificación del SBOM (`bomFormat`, `specVersion`) |  |
+| Dependencias directas (`requirements.in`) | 2 (`flask`, `pyyaml`) |
+| Componentes Python en el SBOM | 9 (componentes PyPI) |
+| Otros componentes que aparezcan en el SBOM (si los hay) y de dónde salen | 4 acciones de GitHub Actions (`SonarSource/sonarqube-scan-action`, `actions/checkout` y `github/codeql-action` init/analyze) declaradas en `.github/workflows/cadena-suministro.yml`; 2 componentes `file` (`requirements.txt` y ese workflow). |
+| Formato y versión de especificación del SBOM (`bomFormat`, `specVersion`) | CycloneDX, 1.7 |
 
 ---
 
@@ -59,41 +68,117 @@ te dice eso sobre depender de una sola herramienta?
 
 | Paquete | Versión | ¿Directa o transitiva? (usa `# via`) | CVE / GHSA | Severidad | Corregida en | ¿Explotable en ReportAudit? ¿Por qué? | Decisión |
 |---|---|---|---|---|---|---|---|
-|  |  |  |  |  |  |  |  |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2024-34069 / GHSA-2g68-c3qc-8985 | High | 3.0.3 | No: el depurador vulnerable solo se habilita con `debug=True`. ReportAudit configura `app.run(..., debug=False)` en `app/servicio.py`, por lo que no se cumple la condición de explotación. | Actualizar con el PR de Dependabot y mantener `debug=False`; documentar como no afectado en el VEX. |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2024-49767 / GHSA-q34m-jh98-gwm2 | Medium | 3.0.6 | No: afecta a la función que procesa formularios `multipart/form-data`. Los endpoints de `app/servicio.py` solo usan argumentos de consulta y JSON, y no leen archivos cargados ni procesan formularios. | Actualizar con el PR de Dependabot; coste bajo. |
+| jinja2 | 3.1.2 | Transitiva (`# via flask`) | CVE-2024-34064 / GHSA-h75v-3vvj-5mfj | Medium | 3.1.4 | No: afecta al filtro `xmlattr` cuando claves del atributo provienen de entradas no confiables. ReportAudit no usa `xmlattr` ni renderiza HTML; sus respuestas usan `jsonify` en `app/servicio.py`. | Actualizar con el PR de Dependabot; coste bajo. |
+| jinja2 | 3.1.2 | Transitiva (`# via flask`) | CVE-2024-22195 / GHSA-h5c8-rqwp-cp95 | Medium | 3.1.3 | No: afecta al filtro `xmlattr` con claves que contienen espacios. ReportAudit no usa plantillas ni el filtro `xmlattr`; devuelve respuestas con `jsonify`. | Actualizar con el PR de Dependabot; coste bajo. |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2024-49766 / GHSA-f9vj-2wh5-fj8j | Medium | 3.0.6 | No: requiere Python anterior a 3.11 y Windows para explotar `safe_join` con rutas UNC. ReportAudit usa Linux/Python 3.12 y no usa `safe_join` ni `send_from_directory`. | Actualizar con el PR de Dependabot; la actualización elimina además otras variantes Windows. |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2026-27199 / GHSA-29vq-49wr-vm6x | Medium | 3.1.6 | No: requiere Windows y una ruta servida mediante `send_from_directory`/`safe_join` con un nombre de dispositivo especial. ReportAudit no sirve archivos ni usa esas funciones. | Actualizar con el PR de Dependabot; no es explotable en Linux. |
+| jinja2 | 3.1.2 | Transitiva (`# via flask`) | CVE-2024-56326 / GHSA-q2x7-8rv6-6q7h | Medium | 3.1.5 | No: afecta al escape de Jinja en plantillas no confiables. ReportAudit no renderiza plantillas ni ejecuta contenido aportado por usuarios en un sandbox Jinja. | Actualizar con el PR de Dependabot (coste bajo); usar esta vulnerabilidad como ejemplo del VEX. |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2025-66221 / GHSA-hgf8-39gv-g3f2 | Medium | 3.1.4 | No: requiere Windows y el uso de `send_from_directory`/`safe_join` con nombres de dispositivo especiales. ReportAudit no contiene esa ruta ni sirve archivos estáticos mediante Werkzeug. | Actualizar con el PR de Dependabot; no es explotable en esta implementación. |
+| jinja2 | 3.1.2 | Transitiva (`# via flask`) | CVE-2025-27516 / GHSA-cpwx-vrp4-4pq7 | Medium | 3.1.6 | No: requiere un sandbox Jinja y que el atacante controle plantillas o selecciones del filtro `attr`. ReportAudit no usa plantillas no confiables ni filtros personalizados. | Actualizar con el PR de Dependabot; coste bajo. |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2026-21860 / GHSA-87hc-h4r5-73f7 | Medium | 3.1.5 | No: requiere Windows y `send_from_directory`/`safe_join` con nombres especiales compuestos. ReportAudit no sirve directorios ni usa esas funciones. | Actualizar con el PR de Dependabot; no es explotable en Linux. |
+| werkzeug | 3.0.1 | Transitiva (`# via flask`) | CVE-2026-102598 / GHSA-g6x2-hccm-hh4m | Medium | 3.1.9 | No: requiere Windows/NTFS y `send_from_directory`/`safe_join` con nombres de dispositivo y marcadores ADS. ReportAudit no usa esa combinación ni sirve archivos estáticos. | Actualizar con el PR de Dependabot; no es explotable en Linux/NTFS. |
+| jinja2 | 3.1.2 | Transitiva (`# via flask`) | CVE-2024-56201 / GHSA-gmj6-6f8f-6699 | Medium | 3.1.5 | No: requiere que el atacante controle el contenido y el nombre de una plantilla Jinja en un sandbox. ReportAudit no carga plantillas ni permite elegir nombres de plantilla. | Actualizar con el PR de Dependabot; coste bajo. |
+| flask | 3.0.0 | Directa (`# via -r requirements.in`) | CVE-2026-27205 / GHSA-68rp-wp8r-4726 | Low | 3.1.3 | No: requiere acceder a la sesión y desplegar detrás de una caché que no excluye respuestas con cookies. ReportAudit no usa sesiones ni cookies en `app/servicio.py`. | Actualizar con el PR de Dependabot; coste bajo. |
+
 
 **Comparación con Dependabot** (Parte H): ¿las alertas coinciden con Grype? Explica
 cualquier diferencia.
 
-**Documento VEX:** copia `plantillas/reportaudit.openvex.json` a
-`docs/evidencias/`, rellénalo, enlázalo aquí y resume en una frase la
-justificación.
+Sí coinciden: ambos detectan vulnerabilidades en Flask, Jinja2 y Werkzeug. Grype muestra la severidad, EPSS y versiones corregidas, mientras que Dependabot las clasifica como directas o transitivas. Las diferencias son principalmente de presentación y cobertura de avisos.
+
+**Documento VEX:** [reportaudit.openvex.json](evidencias/reportaudit.openvex.json): CVE-2024-34069 no afecta a ReportAudit porque el depurador vulnerable no se activa al configurar `debug=False` en `app/servicio.py`.
 
 ---
 
 ## Parte L y M — Antes y después
 
+**Punto de control:** El PR de código no cerró las alertas de Dependabot porque CodeQL y Dependabot analizan categorías distintas. CodeQL revisa vulnerabilidades introducidas en el código fuente, como SQL, comandos, YAML y secretos; por eso se cerró al corregirse `app/reporte_auditoria.py`. Dependabot revisa vulnerabilidades conocidas de los paquetes fijados en `requirements.txt`, así que solo las cerró el PR que actualizó Flask, Jinja2 y Werkzeug. De forma inversa, el PR de Dependabot no cerró las alertas de CodeQL porque no cambió el código vulnerable que esas alertas detectaban.
+
 | Medida | Antes | Después |
 |---|---|---|
-| Hallazgos de Semgrep en `app/` |  |  |
-| Alertas abiertas de CodeQL (Security → Code scanning) |  |  |
-| Vulnerabilidades en SonarQube Cloud (rama main) |  |  |
-| Security Hotspots por revisar en SonarQube Cloud |  |  |
-| Vulnerabilidades de Grype sobre el SBOM |  |  |
-| Alertas abiertas de Dependabot |  |  |
+| Hallazgos de Semgrep en `app/` | 2 | 0 / Passed |
+| Alertas abiertas de CodeQL (Security → Code scanning) | 4 | 0 |
+| Vulnerabilidades en SonarQube Cloud (rama main) | 4 | 0 |
+| Security Hotspots por revisar en SonarQube Cloud | 1 | 0 |
+| Vulnerabilidades de Grype sobre el SBOM | 13 | 0 |
+| Alertas abiertas de Dependabot | 13 | 0 |
 
 ---
 
 ## Preguntas de comprobación (Sección 7 de la guía)
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
-9.
-10.
-11.
-12.
+1. **¿Qué vive en Windows, qué vive en Ubuntu (WSL2) y qué vive en GitHub en este laboratorio? ¿Por qué el proyecto se trabaja en Ubuntu?**
+
+Windows contiene el sistema operativo, VS Code y el navegador. Ubuntu/WSL2 contiene el proyecto, el entorno virtual, Git y las herramientas Linux. GitHub almacena el repositorio, PRs, Actions, Dependabot y code scanning. SonarQube Cloud almacena el proyecto y sus resultados de calidad y seguridad. El proyecto se trabaja en Ubuntu porque las herramientas y el pipeline son Linux y se reproduce mejor el entorno de ejecución.
+
+2. **Explica la diferencia entre una dependencia directa y una transitiva, con un ejemplo tomado de tu SBOM y del `# via` de `requirements.txt`.**
+
+Una dependencia directa está declarada explícitamente en `requirements.in`, por ejemplo Flask. Una transitiva se instala por otra dependencia y aparece en `requirements.txt` con `# via flask`, por ejemplo Jinja2 y Werkzeug.
+
+3. **¿Qué son un source y un sink? Señala un ejemplo real que atraviese `servicio.py` y `reporte_auditoria.py`.**
+
+Un source es el dato de entrada que llega desde fuera; un sink es el lugar donde se usa de forma peligrosa. En ReportAudit, `request.args.get("cliente")` en `servicio.py` es source y `cursor.execute(query)` en `reporte_auditoria.py` es sink para SQL.
+
+4. **¿Por qué el cliente `o'brien_ltd` hacía fallar la consulta original, y por qué eso demuestra que existía una inyección SQL?**
+
+El apóstrofo rompía la cadena SQL construida por concatenación. El nombre hacía que SQLite interpretara el apóstrofo como cierre de la cadena y demostraba que el dato podía alterar la sintaxis de la consulta.
+
+5. **¿Qué aporta el hook de Semgrep que no aportan SonarQube Cloud y CodeQL? ¿Y por qué el hook solo no basta?**
+
+El hook bloquea commits peligrosos antes de que lleguen al repositorio y ofrece retroalimentación inmediata. SonarQube Cloud y CodeQL se ejecutan principalmente en el análisis del PR. El hook solo no basta porque puede omitirse o no ejecutarse en todos los entornos; también se necesitan controles centralizados en GitHub y SonarQube.
+
+6. **SonarQube Cloud, CodeQL, Semgrep y Trivy no detectaron exactamente lo mismo. ¿Es un error de alguna herramienta? Justifica con tu matriz de detección.**
+
+No es un error: las herramientas usan reglas, datos y alcances distintos. CodeQL sigue datos entre el código, SonarQube analiza calidad y seguridad, Semgrep aplica patrones y Trivy revisa dependencias y secretos conocidos. Por eso la matriz muestra detecciones diferentes sin que sean contradictorias.
+
+7. **¿Por qué tu Pull Request de código no cerró las alertas de Dependabot, ni el PR de Dependabot cerró las de CodeQL?**
+
+El PR de código corrigió vulnerabilidades en el código fuente y cerró las alertas de CodeQL. Dependabot cerró las alertas de paquetes vulnerables al actualizar `requirements.txt`. Ninguno puede cerrar las alertas de la otra categoría porque no corrigió su fuente.
+
+8. **¿Qué diferencia hay entre borrar un secreto del código y corregir de verdad el problema?**
+
+Borrar una credencial elimina el valor visible, pero no invalida una credencial publicada ni evita su reaparición. Hay que rotarla en el proveedor, evitar nuevos commits con secretos y purgar o documentar el historial según la política del laboratorio.
+
+9. **¿Qué problema resuelve un documento VEX que «ignorar la alerta» no resuelve? Explica el VEX que redactaste.**
+
+Un VEX comunica formalmente si una vulnerabilidad conocida afecta al contexto de una aplicación y conserva una justificación revisable. ReportAudit declaró CVE-2024-34069 como `not_affected` porque el depurador vulnerable no queda activo con `debug=False`.
+
+10. **¿Qué comprueba el instalador de herramientas antes de ejecutar un binario, y qué no puede garantizar, a la luz del caso Trivy de 2026?**
+
+El instalador verifica integridad y procedencia disponible mediante una suma o firma publicada por una fuente confiable. No garantiza que el binario esté libre de vulnerabilidades o que el proveedor no haya publicado posteriormente una versión comprometida.
+
+11. **¿Por qué el código actual de ReportAudit está limpio para Gitleaks y su historial no? ¿Qué medida cierra realmente el riesgo?**
+
+El código nuevo ya no contiene las credenciales conocidas, pero el historial conserva los commits anteriores que las incluyen. Rotar las credenciales cierra el riesgo real; además se puede purgar el historial si la organización requiere retirar los valores comprometedores.
+
+12. **¿Por qué no se exigió pip-audit desde la Parte G? Explica la idea de ratchet con tu propio repositorio.**
+
+pip-audit no se hizo obligatorio desde la Parte G porque el laboratorio aplica un ratchet por etapas: primero se activan y comprueban herramientas y controles, y después se eleva el umbral obligatorio. Este repositorio puede incorporar esa puerta SCA en una etapa posterior sin adelantar su implementación.
+
+13. **¿Qué diferencia hay entre una alerta de Dependabot y el check obligatorio SCA - pip-audit?**
+
+Una alerta de Dependabot informa que una dependencia tiene una vulnerabilidad conocida o necesita una actualización. El check SCA - pip-audit es una puerta ejecutada por el pipeline que aprueba o rechaza la rama según el resultado del escaneo configurado.
+
+14. **¿Qué demuestra `gh attestation verify` sobre `reportaudit-1.0.0.tar.gz`, y qué no demuestra? ¿Por qué no basta con SHA-256SUMS?**
+
+`gh attestation verify` demuestra que el artefacto coincide con una procedencia firmada asociada al repositorio y flujo de construcción registrado. No demuestra que el código esté libre de errores o vulnerabilidades. SHA-256 solo verifica integridad frente a modificaciones; no demuestra quién construyó el artefacto ni qué proceso creó la procedencia.
+
+## Backlog del laboratorio (Issues)
+
+| Issue | Título | PR o evidencia de cierre |
+|---|---|---|
+| #1 | Adopt an international pull request template | |
+| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | |
+| #3 | Block insecure commits with a Semgrep pre-commit hook | |
+| #4 | Enable Dependabot alerts and security updates | |
+| #5 | Remediate the findings of the security audit | |
+| #6 | Upgrade the vulnerable dependencies | |
+| #7 | Publish the audit log and the before/after evidence | |
+| #8 | Detect ReportAudit credentials in the whole Git history | |
+| #9 | Make SCA and secret scanning required checks on main | |
+| #10 | Publish a security policy and a private vulnerability reporting channel | |
+| #11 | Release v1.0.0 with an SBOM and signed provenance | |
+| #12 | Measure supply-chain maturity with OpenSSF Scorecard | |
+| #13 | Build the CRA evidence index | |

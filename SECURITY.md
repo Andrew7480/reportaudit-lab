@@ -2,7 +2,7 @@
 ## Supported versions
 | Version | Supported | End of security support |
 |---------|--------------------|-------------------------|
-| 1.x | :white_check_mark: | 2031-10-31 |
+| 1.x | :white_check_mark: | 2031-11-30 |
 | < 1.0 | :x: | — |
 ## Reporting a vulnerability
 Please **do not** open a public issue. Report it privately through GitHub:
@@ -22,5 +22,6 @@ time to fix the issue before disclosing it.
 ## Verifying our releases
 Every release includes a CycloneDX SBOM, SHA-256 checksums and
 Sigstore-signed provenance attestations. To verify a download:
- sha256sum -c SHA256SUMS
- gh attestation verify reportaudit-<version>.tar.gz --repo Andrew7480/reportaudit-lab
+
+	sha256sum -c SHA256SUMS
+	gh attestation verify reportaudit-<version>.tar.gz --repo Andrew7480/reportaudit-lab

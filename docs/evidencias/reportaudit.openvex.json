@@ -1,0 +1,16 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/Andrew7480/reportaudit-lab/vex/2026-001",
+  "author": "Andres Cardozo Martinez <andres.cardozo-m@mail.escuelaing.edu.co>",
+  "timestamp": "2026-11-30T12:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": { "name": "CVE-2024-34069" },
+      "products": [ { "@id": "pkg:pypi/werkzeug@3.0.1" } ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "La vulnerabilidad afecta al depurador interactivo de Werkzeug, que solo se ejecuta con debug=True. ReportAudit configura app.run(..., debug=False) en app/servicio.py, por lo que esa ruta vulnerable no forma parte del camino de ejecución y mantener este ajuste impide activar el depurador. Se recomienda igualmente actualizar Werkzeug."
+    }
+  ]
+}

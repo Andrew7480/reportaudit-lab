@@ -169,16 +169,16 @@ Una alerta de Dependabot informa que una dependencia tiene una vulnerabilidad co
 
 | Issue | Título | PR o evidencia de cierre |
 |---|---|---|
-| #1 | Adopt an international pull request template | |
-| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | |
-| #3 | Block insecure commits with a Semgrep pre-commit hook | |
-| #4 | Enable Dependabot alerts and security updates | |
-| #5 | Remediate the findings of the security audit | |
-| #6 | Upgrade the vulnerable dependencies | |
-| #7 | Publish the audit log and the before/after evidence | |
-| #8 | Detect ReportAudit credentials in the whole Git history | |
-| #9 | Make SCA and secret scanning required checks on main | |
-| #10 | Publish a security policy and a private vulnerability reporting channel | |
-| #11 | Release v1.0.0 with an SBOM and signed provenance | |
-| #12 | Measure supply-chain maturity with OpenSSF Scorecard | |
-| #13 | Build the CRA evidence index | |
+| #1 | Adopt an international pull request template | PR #14 — `docs: adopt international pull request template` |
+| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | PR #15/#17/#19 — pipeline de SonarQube Cloud y CodeQL configurado en cada PR |
+| #3 | Block insecure commits with a Semgrep pre-commit hook | PR #18 — `ci: add Semgrep pre-commit hook` |
+| #4 | Enable Dependabot alerts and security updates | PR #19 — `ci: configure Dependabot for pip and github-actions` |
+| #5 | Remediate the findings of the security audit | PR #23 — `fix(security): fix injections, unsafe YAML, weak hash and hard-coded secrets` |
+| #6 | Upgrade the vulnerable dependencies | PR #22 — actualización de Flask, Jinja2 y Werkzeug |
+| #7 | Publish the audit log and the before/after evidence | Evidencia creada en `docs/evidencias/ |
+| #8 | Detect ReportAudit credentials in the whole Git history | Pendiente, Parte O |
+| #9 | Make SCA and secret scanning required checks on main | Pendiente, Parte P |
+| #10 | Publish a security policy and a private vulnerability reporting channel | Pendiente, Parte Q |
+| #11 | Release v1.0.0 with an SBOM and signed provenance | Pendiente, Parte R |
+| #12 | Measure supply-chain maturity with OpenSSF Scorecard | Pendiente, Parte S |
+| #13 | Build the CRA evidence index | Pendiente, Parte T |

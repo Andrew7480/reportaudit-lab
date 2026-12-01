@@ -175,10 +175,91 @@ Una alerta de Dependabot informa que una dependencia tiene una vulnerabilidad co
 | #4 | Enable Dependabot alerts and security updates | PR #19 — `ci: configure Dependabot for pip and github-actions` |
 | #5 | Remediate the findings of the security audit | PR #23 — `fix(security): fix injections, unsafe YAML, weak hash and hard-coded secrets` |
 | #6 | Upgrade the vulnerable dependencies | PR #22 — actualización de Flask, Jinja2 y Werkzeug |
-| #7 | Publish the audit log and the before/after evidence | Evidencia creada en `docs/evidencias/ |
+| #7 | Publish the audit log and the before/after evidence | Evidencia creada en `docs/evidencias/` |
 | #8 | Detect ReportAudit credentials in the whole Git history | Pendiente, Parte O |
 | #9 | Make SCA and secret scanning required checks on main | Pendiente, Parte P |
 | #10 | Publish a security policy and a private vulnerability reporting channel | Pendiente, Parte Q |
 | #11 | Release v1.0.0 with an SBOM and signed provenance | Pendiente, Parte R |
 | #12 | Measure supply-chain maturity with OpenSSF Scorecard | Pendiente, Parte S |
 | #13 | Build the CRA evidence index | Pendiente, Parte T |
+
+---
+
+## Bloque final — Publicar y demostrar (Partes O–T)
+
+### O. Secretos en el historial (Gitleaks)
+
+| Escaneo | Comando | N.º de hallazgos | Commit(s) donde aparecen |
+|---|---|---|---|
+| Código actual, reglas por defecto | `gitleaks dir app` | | |
+| Historial, reglas por defecto | `gitleaks git .` | | |
+| Historial, con regla propia | `gitleaks git . -c .gitleaks.toml` | | |
+| Historial, tras `.gitleaksignore` | `gitleaks git . -c .gitleaks.toml` | | |
+
+**Respuesta:** ¿Por qué el código actual está limpio y el historial no? ¿Qué medida de la Parte M cierra el riesgo y cuál no lo cierra?
+
+`gitleaks dir app` no encuentra nada porque escanea únicamente el estado actual del directorio `app/`, donde las credenciales ya fueron eliminadas y sustituidas por variables de entorno. En cambio, `gitleaks git .` recorre los commits del historial y encuentra las credenciales que quedaron en versiones anteriores del archivo.
+
+La medida que realmente reduce el riesgo es rotar las credenciales en sus proveedores, junto con retirar las antiguas; de ese modo dejan de ser útiles aunque permanezcan en el historial. Borrar una línea del código o el historial local no basta: el secreto publicado puede seguir activo y Git conserva las versiones anteriores.
+
+Registrar una credencial en `.gitleaksignore` no desactiva la regla. Solo establece una excepción documentada para un hallazgo histórico ya revisado y rotado. La regla personalizada sigue activa y detectará una credencial futura con el mismo patrón en el código o el historial que no esté incluido en el baseline.
+
+### P. Puertas obligatorias en main
+
+| Check | ¿Exigido en main? | Resultado en el PR de prueba (`test/puerta-sca`) |
+|---|---|---|
+| SAST - SonarQube Cloud | Sí | Passed en el PR de prueba #30 |
+| SAST - CodeQL | Sí | Passed en el PR de prueba #30 |
+| SCA - pip-audit | Sí | Failed como se esperaba: encontró 13 vulnerabilidades en Werkzeug 3.0.1. Ver [PR #30](https://github.com/Andrew7480/reportaudit-lab/pull/30) y [captura del resultado](images/SCA-pip-audit-Rojo.png). |
+| Secretos - Gitleaks | Sí | Passed en el PR de prueba #30 |
+
+![pip-audit detectó vulnerabilidades de Werkzeug 3.0.1 en el PR de prueba](images/SCA-pip-audit-Rojo.png)
+
+**Punto de control:** Una alerta de Dependabot es una notificación sobre una dependencia vulnerable detectada en el repositorio y puede proponer una actualización; por sí sola no es un check que se ejecute y bloquee cada Pull Request. `SCA - pip-audit` es un análisis automatizado del lockfile que se ejecuta en cada PR y, al ser requerido en `main`, impide fusionar una dependencia vulnerable. No se exigió desde la Parte G porque el laboratorio introduce los controles de forma gradual: primero se configuran y observan las herramientas, luego se corrigen las vulnerabilidades conocidas en M.5 y finalmente, en la Parte P, se convierte el análisis SCA en una puerta obligatoria. Así se comprueba deliberadamente que el gate falla ante una versión vulnerable antes de exigirlo.
+
+### Q. Divulgación coordinada (simulacro)
+
+- Informe recibido de (usuario de GitHub): `@andrew74801`.
+- Identificador del borrador de aviso: `GHSA-jfjp-prqx-3xvp`.
+- Severidad y vector CVSS: High, 7.5 — `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`.
+- CWE: `CWE-89` (SQL Injection).
+- Versiones afectadas / versión corregida: paquete PyPI `reportaudit`, `< 1.0.0` / `1.0.0`.
+
+![Borrador privado del aviso GHSA](images/SecurityAdvisorie.png)
+
+El aviso se mantiene como borrador para el simulacro: no solicitar CVE ni publicar.
+
+### R. Versión 1.0.0 verificable
+
+| Comprobación | Comando | Resultado |
+|---|---|---|
+| Huellas SHA-256 | `sha256sum -c SHA256SUMS` | `reportaudit-1.0.0.tar.gz: OK` y `reportaudit-sbom.cdx.json: OK`. |
+| Procedencia (SLSA) | `gh attestation verify reportaudit-1.0.0.tar.gz --repo Andrew7480/reportaudit-lab` | `Verification succeeded`; coincide con el repositorio y el workflow `publicar-version.yml`. Ver [captura de verificación](images/verificarVersion.png). |
+| SBOM atestado | `gh attestation verify reportaudit-1.0.0.tar.gz --repo Andrew7480/reportaudit-lab --predicate-type https://cyclonedx.org/bom` | `Verification succeeded`; se verificó la atestación CycloneDX asociada al paquete. Ver [captura de verificación](images/verificarVersion.png). |
+| Archivo alterado | `gh attestation verify alterado.tar.gz --repo Andrew7480/reportaudit-lab` | Falló como se esperaba: el hash difiere y GitHub no encontró una atestación para el archivo alterado (HTTP 404). Ver [captura del archivo alterado](images/verificarVersionAlterada.png). |
+
+![Release v1.0.0 y sus siete assets](images/Releases01.png)
+
+**Punto de control:** SHA-256 detecta corrupción o cambios comparando el artefacto con la huella publicada; por sí solo no protege si un atacante sustituye tanto el archivo como `SHA256SUMS`. La atestación de procedencia verifica que el artefacto fue producido por el repositorio, workflow y etiqueta esperados, y permite rechazar una copia modificada sin una firma válida. La atestación del SBOM comprueba que el inventario CycloneDX está firmado y asociado al artefacto. Ninguna de estas comprobaciones determina si el código fuente contiene una vulnerabilidad o una puerta trasera introducida antes de la compilación: verifican integridad, origen e inventario, no que el producto sea seguro.
+
+### S. Madurez (OpenSSF Scorecard)
+
+| Check | Antes | Después | Qué lo explica |
+|---|---:|---:|---|
+| Puntuación global | 7.0 | 7.1 | Reportes Scorecard v5.5.0: [antes, commit `b53a586`](images/OpenSSFScorecardReport.png); [después, commit `fd73cc8`](images/OpenSSFScorecardReportAfterAccionHash.png). |
+| Pinned-Dependencies | 1 | 3 | Se fijaron algunas actions a SHA completos, incluida la action de Scorecard y las del workflow sensible de release. Sigue parcial: el reporte posterior detecta solo 3/12 actions GitHub-owned y 2/5 de terceros fijadas. |
+| Maintained | 0 | 0 | El repositorio aún no alcanza 90 días de actividad observada; no significa por sí solo que esté abandonado. |
+| Fuzzing | 0 | 0 | El proyecto no tiene fuzzer ni integración de fuzzing configurados. |
+| CII-Best-Practices | 0 | 0 | No se ha registrado un badge de OpenSSF Best Practices. |
+| License | 0 | 0 | Scorecard no detecta un archivo de licencia en la raíz. |
+| Contributors | 0 | 0 | No detecta contribuidores de varias organizaciones; el repositorio es un proyecto individual del laboratorio. |
+
+La captura de [Code Scanning](images/CodeScanning.png) muestra los checks informativos de Scorecard; no son vulnerabilidades de aplicación. `Branch-Protection` aparece como `?` porque el análisis no pudo consultar las reglas clásicas de protección.
+
+**Punto de control:** Para elegir una dependencia, el check `Vulnerabilities` me parece el más útil porque resume vulnerabilidades conocidas sin corregir; aquí obtuvo 10. Aun así, no garantiza que el paquete esté libre de fallos desconocidos ni reemplaza revisar su mantenimiento y procedencia. El resultado más engañoso sin contexto es `Maintained: 0`: Scorecard explica que el repositorio tiene menos de 90 días, así que la nota refleja su edad y no demuestra que esté abandonado. La puntuación global subió de 7.0 a 7.1 al mejorar `Pinned-Dependencies` de 1 a 3 después de fijar algunas actions por SHA; no subió más porque muchas referencias de actions siguen usando tags.
+
+### T. Expediente de evidencias
+
+Ver `docs/cra/expediente-evidencias.md`.
+
+Compara el expediente con tu respuesta B5 de la Práctica 2: ¿qué evidencia imaginaste que ahora existe de verdad y cuál sigue sin existir?

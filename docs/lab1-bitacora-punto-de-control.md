@@ -34,4 +34,10 @@ Antes de activar el Connected Mode, la extensión SonarQube for IDE analizaba ca
 ## Analisis distintos
 El PR de código no cerró las alertas de Dependabot porque CodeQL y Dependabot analizan categorías distintas. CodeQL revisa vulnerabilidades introducidas en el código fuente, como SQL, comandos, YAML y secretos; por eso se cerró al corregirse `app/reporte_auditoria.py`. Dependabot revisa vulnerabilidades conocidas de los paquetes fijados en `requirements.txt`, así que solo las cerró el PR que actualizó Flask, Jinja2 y Werkzeug. De forma inversa, el PR de Dependabot no cerró las alertas de CodeQL porque no cambió el código vulnerable que esas alertas detectaban.
 
+## Punto de control — divulgación coordinada y CRA
+
+El investigador no debe abrir un Issue público porque revelaría los detalles de la vulnerabilidad a cualquiera antes de que exista una corrección, dando a posibles atacantes información para explotarla. El reporte privado permite al responsable confirmar el hallazgo, conversar con el investigador y coordinar una solución sin divulgar prematuramente los detalles. El borrador del advisory conserva el análisis, los productos y versiones afectados y el crédito al descubridor, pero no se publica todavía.
+
+La obligación de notificación de la CRA se activaría si el fabricante toma conocimiento de una vulnerabilidad que está siendo explotada activamente en un producto, o de un incidente grave que afecte su seguridad, según los supuestos y plazos de la P2. Este simulacro no la activa: la SQL injection ya está corregida, no hay explotación activa ni incidente real, y el GHSA permanece como borrador privado para practicar el proceso.
+
 

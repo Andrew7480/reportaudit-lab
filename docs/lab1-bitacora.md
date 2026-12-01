@@ -169,19 +169,19 @@ Una alerta de Dependabot informa que una dependencia tiene una vulnerabilidad co
 
 | Issue | Título | PR o evidencia de cierre |
 |---|---|---|
-| #1 | Adopt an international pull request template | PR #14 — `docs: adopt international pull request template` |
-| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | PR #15/#17/#19 — pipeline de SonarQube Cloud y CodeQL configurado en cada PR |
-| #3 | Block insecure commits with a Semgrep pre-commit hook | PR #18 — `ci: add Semgrep pre-commit hook` |
-| #4 | Enable Dependabot alerts and security updates | PR #19 — `ci: configure Dependabot for pip and github-actions` |
-| #5 | Remediate the findings of the security audit | PR #23 — `fix(security): fix injections, unsafe YAML, weak hash and hard-coded secrets` |
-| #6 | Upgrade the vulnerable dependencies | PR #22 — actualización de Flask, Jinja2 y Werkzeug |
-| #7 | Publish the audit log and the before/after evidence | Evidencia creada en `docs/evidencias/` |
-| #8 | Detect ReportAudit credentials in the whole Git history | Pendiente, Parte O |
-| #9 | Make SCA and secret scanning required checks on main | Pendiente, Parte P |
-| #10 | Publish a security policy and a private vulnerability reporting channel | Pendiente, Parte Q |
-| #11 | Release v1.0.0 with an SBOM and signed provenance | Pendiente, Parte R |
-| #12 | Measure supply-chain maturity with OpenSSF Scorecard | Pendiente, Parte S |
-| #13 | Build the CRA evidence index | Pendiente, Parte T |
+| #1 | Adopt an international pull request template | [PR #14](https://github.com/Andrew7480/reportaudit-lab/pull/14) · merge commit [`2ab6651`](https://github.com/Andrew7480/reportaudit-lab/commit/2ab66513c5fc2995dc8e48e6e96659ff6663bbe8) |
+| #2 | Run SAST (SonarQube Cloud and CodeQL) on every pull request | [PR #15](https://github.com/Andrew7480/reportaudit-lab/pull/15) · [`d42c634`](https://github.com/Andrew7480/reportaudit-lab/commit/d42c6348bc3bc2d0a1dcbaca56b9971ae455ec9b); [PR #16](https://github.com/Andrew7480/reportaudit-lab/pull/16) · [`0d319c9`](https://github.com/Andrew7480/reportaudit-lab/commit/0d319c9d05217109a6bf598afb9cab044d309b51); [PR #17](https://github.com/Andrew7480/reportaudit-lab/pull/17) · [`ca3fef1`](https://github.com/Andrew7480/reportaudit-lab/commit/ca3fef1e9d7a4c6d7a3b56789bcd4c09c58da834) |
+| #3 | Block insecure commits with a Semgrep pre-commit hook | [PR #18](https://github.com/Andrew7480/reportaudit-lab/pull/18) · `ci: add Semgrep pre-commit hook` · merge commit [`a532eed`](https://github.com/Andrew7480/reportaudit-lab/commit/a532eeda6075da388d12e13cdcc7433646b7497d) |
+| #4 | Enable Dependabot alerts and security updates | [PR #19](https://github.com/Andrew7480/reportaudit-lab/pull/19) · `ci: configure Dependabot for pip and github-actions` · merge commit [`94b2333`](https://github.com/Andrew7480/reportaudit-lab/commit/94b23333d06d691ec90ad3c576f1238bafa7c3c7) |
+| #5 | Remediate the findings of the security audit | [PR #23](https://github.com/Andrew7480/reportaudit-lab/pull/23) · `fix(security): fix injections, unsafe YAML, weak hash and hard-coded secrets` · merge commit [`7700099`](https://github.com/Andrew7480/reportaudit-lab/commit/770009905593ddbfca9f1f42911b21cef2749780) |
+| #6 | Upgrade the vulnerable dependencies | [PR #22](https://github.com/Andrew7480/reportaudit-lab/pull/22) · `build(deps): bump the parches-de-seguridad group` · merge commit [`a608af9`](https://github.com/Andrew7480/reportaudit-lab/commit/a608af973575283c31819a6001f8493a8c455827) |
+| #7 | Publish the audit log and the before/after evidence | [PR #24](https://github.com/Andrew7480/reportaudit-lab/pull/24) · merge commit [`915f78c`](https://github.com/Andrew7480/reportaudit-lab/commit/915f78cd5fdf77c8bd1e05bf6122e4bb2258065c); evidence follow-up [PR #25](https://github.com/Andrew7480/reportaudit-lab/pull/25) · [`c4e4598`](https://github.com/Andrew7480/reportaudit-lab/commit/c4e4598ae8217b717baded7cfb1797ab726f5945) |
+| #8 | Detect ReportAudit credentials in the whole Git history | [PR #26](https://github.com/Andrew7480/reportaudit-lab/pull/26) · merge commit [`b42de4b`](https://github.com/Andrew7480/reportaudit-lab/commit/b42de4bf844ee453b58ba9b76adbb8d3d30e9fa4) · custom Gitleaks rule and baseline |
+| #9 | Make SCA and secret scanning required checks on main | Closed manually after P.4; [PR #27](https://github.com/Andrew7480/reportaudit-lab/pull/27) · [`4d0d959`](https://github.com/Andrew7480/reportaudit-lab/commit/4d0d959497df234b0cdc18bd5418bf0ac129f5dc); [PR #29](https://github.com/Andrew7480/reportaudit-lab/pull/29) · [`add2fa8`](https://github.com/Andrew7480/reportaudit-lab/commit/add2fa8c4089a542a779bf1e45942fc6bdc92bec); SCA test [PR #30](https://github.com/Andrew7480/reportaudit-lab/pull/30) was closed unmerged (test commit [`5a69a45`](https://github.com/Andrew7480/reportaudit-lab/commit/5a69a458f351d1122012fb73dbe749ecea2176ff) |
+| #10 | Publish a security policy and a private vulnerability reporting channel | [PR #31](https://github.com/Andrew7480/reportaudit-lab/pull/31) · merge commit [`16a6e8e`](https://github.com/Andrew7480/reportaudit-lab/commit/16a6e8efda473036268fd3432a7423624be4692b); private reporting and Q.3 drill completed before manual closure |
+| #11 | Release v1.0.0 with an SBOM and signed provenance | [PR #32](https://github.com/Andrew7480/reportaudit-lab/pull/32) · merge commit [`c0d72f1`](https://github.com/Andrew7480/reportaudit-lab/commit/c0d72f1d06455e0ba7412b5b6c057209a8270de2); [Release v1.0.0](https://github.com/Andrew7480/reportaudit-lab/releases/tag/v1.0.0) verified in R.3 |
+| #12 | Measure supply-chain maturity with OpenSSF Scorecard | [PR #33](https://github.com/Andrew7480/reportaudit-lab/pull/33) · merge commit [`b53a586`](https://github.com/Andrew7480/reportaudit-lab/commit/b53a586fe08acb12d4fb78eb4c9df022ac986e2e); optional pinning [PR #34](https://github.com/Andrew7480/reportaudit-lab/pull/34) · [`fd73cc8`](https://github.com/Andrew7480/reportaudit-lab/commit/fd73cc80d2985e6a279ca2865823902c5c95afe9) |
+| #13 | Build the CRA evidence index | In progress, Parte T; evidence being compiled in `docs/cra/expediente-evidencias.md`. Issue remains open until its documentation PR is merged. |
 
 ---
 

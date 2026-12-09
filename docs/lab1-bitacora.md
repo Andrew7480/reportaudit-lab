@@ -263,3 +263,22 @@ La captura de [Code Scanning](images/CodeScanning.png) muestra los checks inform
 Ver `docs/cra/expediente-evidencias.md`.
 
 Compara el expediente con tu respuesta B5 de la Práctica 2: ¿qué evidencia imaginaste que ahora existe de verdad y cuál sigue sin existir?
+
+**Evidencias que ahora existen de verdad (construidas en el laboratorio):**
+1. **Inventario técnico de componentes (SBOM) e integridad:** `docs/evidencias/sbom-despues.cyclonedx.json` en formato CycloneDX 1.7 publicado en la Release v1.0.0 y respaldado por una atestación de origen firmada con Sigstore (`gh attestation verify`).
+2. **Evidencias de escaneo SAST, SCA y detección de secretos:** Integración automatizada en GitHub Actions con SonarQube Cloud, CodeQL, Semgrep (hook pre-commit), Gitleaks y `pip-audit`, con 0 alertas abiertas en `main`.
+3. **Pruebas unitarias y reporte de cobertura de código:** Suite de pruebas automatizadas en `tests/` con ejecución en CI y generación de `coverage.xml`, superando el 80% de cobertura exigido por SonarQube Cloud (alcanzado un 98%). *(Nota: Aunque la creación de pruebas unitarias no formaba parte del alcance pedagógico primario del Laboratorio 1, se añadieron e integraron en el pipeline para cumplir con la puerta de calidad predeterminada del 80% de cobertura impuesta por SonarQube Cloud y permitir la aprobación del Quality Gate en el PR).*
+4. **Justificación formal de vulnerabilidades no explotables (VEX):** Documento `docs/evidencias/reportaudit.openvex.json` declarando la no explotabilidad de CVE-2024-34069 en Werkzeug debido a la configuración explícita `debug=False`.
+5. **Canal de divulgación responsable y política de seguridad:** Archivo `SECURITY.md` con procedimiento de reporte privado en GitHub y simulacro de aviso de seguridad (`GHSA-jfjp-prqx-3xvp`).
+6. **Atestación de procedencia de la compilación (SLSA):** Verificación mediante la CLI de GitHub (`gh attestation verify reportaudit-1.0.0.tar.gz`).
+
+**Evidencias que siguen sin existir (y por qué):**
+1. **Declaración UE de Conformidad (EU Declaration of Conformity):** Documento legal formal firmado por el fabricante para certificar la conformidad con el reglamento CRA (UE) 2024/2847 antes de comercializar.
+2. **Marcado CE de ciberseguridad:** Etiquetado oficial obligatorio para la puesta en el mercado europeo.
+3. **Expediente de Documentación Técnica del Anexo VII:** Evaluación formal de arquitectura de seguridad, manuales completos del usuario y modelo de amenazas formal redactado bajo normas ISO/IEC.
+4. **Certificación o auditoría externa por Organismo Notificado:** Evaluación realizada por una entidad de certificación independiente para categorías de producto de alto riesgo.
+
+---
+
+> **Aclaración sobre la inclusión de pruebas unitarias:**
+> Aunque la creación de una suite de pruebas unitarias no estaba contemplada en el alcance pedagógico original del Laboratorio 1 (centrado en auditoría de seguridad, SAST, SCA, SBOM y cadena de suministro), se añadieron las pruebas en `tests/` y la generación de `coverage.xml` en el pipeline de GitHub Actions únicamente para cumplir con la puerta de calidad (*Quality Gate*) del 80% de cobertura que SonarQube Cloud exige de manera predeterminada en su plan gratuito, permitiendo que el Pull Request se apruebe correctamente.

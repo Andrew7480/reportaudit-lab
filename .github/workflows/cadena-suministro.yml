@@ -23,6 +23,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Preparar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias y ejecutar pruebas con cobertura
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest pytest-cov
+          python -m pytest --cov=app --cov-report=xml
+
       - name: Analizar con SonarQube Cloud
         uses: SonarSource/sonarqube-scan-action@v8
         env:

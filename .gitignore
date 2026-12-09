@@ -3,6 +3,9 @@ venv/
 .venv/
 __pycache__/
 *.pyc
+.coverage
+coverage.xml
+.pytest_cache/
 
 # --- Datos locales: se crean con scripts/inicializar_db.py ---
 reportes.db

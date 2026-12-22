@@ -35,7 +35,7 @@ jobs:
           python -m pytest --cov=app --cov-report=xml
 
       - name: Analizar con SonarQube Cloud
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
